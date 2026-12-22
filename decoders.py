@@ -4,6 +4,7 @@ Decode PowerShell obfuscation tricks, one layer at a time.
 
 import re
 
+
 def char_code_to_str(code: str) -> str:
     """
     Turn one PowerShell char code into its character.
@@ -24,7 +25,7 @@ def char_code_to_str(code: str) -> str:
     return chr(int(code))
 
 
-def remove_backticks(text) -> tuple:
+def remove_backticks(text: str) -> tuple:
     """
     Remove backticks hidden inside words.
 
@@ -47,7 +48,7 @@ def remove_backticks(text) -> tuple:
     return new_text, ['Backticks']
 
 
-def decode_char_codes(text) -> tuple:
+def decode_char_codes(text: str) -> tuple[str, list[str]]:
     """
     Replace each `[char]NUMBER` with its character in double quotes.
 
@@ -59,3 +60,18 @@ def decode_char_codes(text) -> tuple:
     >>> decode_char_codes("[char]72 + [CHAR]0x69")
     ('"H" + "i"', ['Char codes'])
     """
+
+    def quote_char_code(match: re.Match[str]) -> str:
+        """Turn one [char]NUMBER match into its character in double quotes."""
+        return '"' + char_code_to_str(match.group(1)) + '"'
+
+    new_text = re.sub(
+        pattern=r"\[char\]\s*(0x[0-9a-f]+|\d+)",
+        repl=quote_char_code,
+        string=text,
+        flags=re.IGNORECASE
+    )
+
+    if new_text == text:
+        return text, []
+    return new_text, ['Char codes']
