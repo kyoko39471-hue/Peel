@@ -75,3 +75,41 @@ def decode_char_codes(text: str) -> tuple[str, list[str]]:
     if new_text == text:
         return text, []
     return new_text, ['Char codes']
+
+
+def join_split_strings(text: str) -> tuple[str, list[str]]:
+    """
+    Join quoted pieces glued together with `+`.
+
+    :param text: a string
+    :precondition: text must be a string
+    :postcondition: join quoted pieces glued together with '+'
+    :return: a tuple containing joined text and ['Split strings']
+
+    >>> join_split_strings('"ht" + "tp" + "://"')
+    ('"http://"', ['Split strings'])
+    >>> join_split_strings("'a' + 'b'")
+    ("'ab'", ['Split strings'])
+    """
+    new_text = text
+    while True:
+        joined = re.sub(
+            pattern=r'"([^"]*)"\s*\+\s*"([^"]*)"',
+            repl=r'"\1\2"',
+            string=new_text
+        )
+        if joined == new_text:
+            break
+        new_text = joined
+    while True:
+        joined = re.sub(
+            pattern=r"'([^']*)'\s*\+\s*'([^']*)'",
+            repl=r"'\1\2'",
+            string=new_text
+        )
+        if joined == new_text:
+            break
+        new_text = joined
+    if new_text == text:
+        return text, []
+    return new_text, ['Split strings']
