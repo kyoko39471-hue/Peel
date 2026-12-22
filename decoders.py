@@ -2,6 +2,8 @@
 Decode PowerShell obfuscation tricks, one layer at a time.
 """
 
+import re
+
 def char_code_to_str(code: str) -> str:
     """
     Turn one PowerShell char code into its character.
@@ -30,7 +32,7 @@ def remove_backticks(text) -> tuple:
     :precondition: text must be a string
     :postcondition: remove every backtick that is not followed by a special
                     lowercase letter ("0abefnrtuv")
-    :return: tuple containing cleaned string and layered name
+    :return: tuple containing a new cleaned string and layer name
 
     >>> remove_backticks("I`E`X")
     ('IEX', ['Backticks'])
@@ -38,3 +40,8 @@ def remove_backticks(text) -> tuple:
     ('hello', [])
     """
 
+    # `(?!...)` means "not followed by"; regular expression (or regex)
+    new_text = re.sub(pattern=r"`(?![0abefnrtuv])", repl="", string=text)
+    if new_text == text:
+        return text, []
+    return new_text, ['Backticks']
