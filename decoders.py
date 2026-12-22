@@ -45,3 +45,17 @@ def remove_backticks(text) -> tuple:
     if new_text == text:
         return text, []
     return new_text, ['Backticks']
+
+
+def decode_char_codes(text) -> tuple:
+    """
+    Replace each `[char]NUMBER` with its character in double quotes.
+
+    :param text: a string
+    :precondition: text must be a string
+    :postcondition: replace each `[char]NUMBER` with its character
+    :return: tuple containing new text and layer name
+
+    >>> decode_char_codes("[char]72 + [CHAR]0x69")
+    ('"H" + "i"', ['Char codes'])
+    """
