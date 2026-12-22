@@ -21,3 +21,20 @@ def char_code_to_str(code: str) -> str:
         return chr(int(code, 16))
     return chr(int(code))
 
+
+def remove_backticks(text) -> tuple:
+    """
+    Remove backticks hidden inside words.
+
+    :param text: a string
+    :precondition: text must be a string
+    :postcondition: remove every backtick that is not followed by a special
+                    lowercase letter ("0abefnrtuv")
+    :return: tuple containing cleaned string and layered name
+
+    >>> remove_backticks("I`E`X")
+    ('IEX', ['Backticks'])
+    >>> remove_backticks("hello")
+    ('hello', [])
+    """
+
