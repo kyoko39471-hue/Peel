@@ -1,5 +1,5 @@
 """
-Create samples for Peel.
+Create the Base64 text for sample 1 and 3.
 
 Run it using "python3 make_samples.py"
 """
