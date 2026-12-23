@@ -113,3 +113,19 @@ def join_split_strings(text: str) -> tuple[str, list[str]]:
     if new_text == text:
         return text, []
     return new_text, ['Split strings']
+
+
+def unwrap_iex(text: str) -> tuple[str, list[str]]:
+    """
+    Return the inside of text if the whole text is IEX or Invoke-Expression.
+
+    :param text: a string
+    :precondition: text must be a string
+    :postcondition: return the inside of text without IEX or Invoke-Expression
+    :return: a tuple containing cleaned text and ['IEX wrapper']
+
+    >>> unwrap_iex('IEX ("Write-Output 1")')
+    ('Write-Output 1', ['IEX wrapper'])
+    >>> unwrap_iex('Write-Output 1')
+    ('Write-Output 1', [])
+    """
