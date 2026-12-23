@@ -129,3 +129,10 @@ def unwrap_iex(text: str) -> tuple[str, list[str]]:
     >>> unwrap_iex('Write-Output 1')
     ('Write-Output 1', [])
     """
+
+    iex_match = re.fullmatch(
+        r"\s*(?:iex|invoke-expression)\s*\(?\s*([\"'])(.*)\1\s*\)?\s*",
+        text, re.IGNORECASE | re.DOTALL)
+    if iex_match is None:
+        return text, []
+    return iex_match.group(2), ["IEX wrapper"]
