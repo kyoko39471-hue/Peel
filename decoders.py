@@ -182,3 +182,7 @@ def b64_to_bytes(s: str) -> bytes | None:
     >>> print(b64_to_bytes("Write-Output"))
     None
     """
+    try:
+        return base64.b64decode(s, validate=True)
+    except binascii.Error:
+        return None
