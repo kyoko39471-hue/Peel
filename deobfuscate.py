@@ -9,4 +9,11 @@ def is_readable(text: str) -> bool:
 
     :param text: a string
     :return: a boolean
+
+    >>> is_readable("hello")
+    True
+    >>> is_readable(chr(0) * 3 + "a")
+    False
+    >>> is_readable("")
+    False
     """
