@@ -45,3 +45,6 @@ def defang(text: str) -> str:
     >>> defang("192.0.2.10")
     '192[.]0[.]2[.]10'
     """
+    if text.startswith("http"):
+        text = "hxxp" + text[4:]
+    return text.replace(".", "[.]")
