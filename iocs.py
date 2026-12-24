@@ -16,3 +16,15 @@ def find_urls(text: str) -> list[str]:
     ['http://example.com/payload']
     """
     return re.findall(r"https?://[^\s'\"]+", text)
+
+
+def find_ips(text: str) -> list[str]:
+    """
+    Find all the IP addresses in text.
+
+    :param text: a string
+    :return: a list of strings representing each IP address
+
+    >>> find_ips("connect to 192.0.2.10 now")
+    ['192.0.2.10']
+    """
