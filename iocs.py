@@ -27,4 +27,7 @@ def find_ips(text: str) -> list[str]:
 
     >>> find_ips("connect to 192.0.2.10 now")
     ['192.0.2.10']
+    >>> find_ips("Write-Output 'http://192.0.2.10/payload'")
+    ['192.0.2.10']
     """
+    return re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text)
