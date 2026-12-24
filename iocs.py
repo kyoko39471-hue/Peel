@@ -31,3 +31,17 @@ def find_ips(text: str) -> list[str]:
     ['192.0.2.10']
     """
     return re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text)
+
+
+def defang(text: str) -> str:
+    """
+    Defang(modify) a URL or IP address.
+
+    :param text: a string
+    :return: str, with `http` → `hxxp` at the start and every `.` → `[.]`
+
+    >>> defang("http://example.com/a")
+    'hxxp://example[.]com/a'
+    >>> defang("192.0.2.10")
+    '192[.]0[.]2[.]10'
+    """
