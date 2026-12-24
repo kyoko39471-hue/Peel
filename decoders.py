@@ -186,3 +186,20 @@ def b64_to_bytes(s: str) -> bytes | None:
         return base64.b64decode(s, validate=True)
     except binascii.Error:
         return None
+
+
+def try_decompress(data: bytes) -> tuple[bytes, str] | None:
+    """
+    Decompress raw Deflate or Gzip data, or return None if neither works.
+
+    :param data: raw bytes
+    :precondition: data must be bytes
+    :postcondition: decompress raw Deflate or Gzip data
+    :return: either a tuple of (bytes, str), or None
+
+    >>> import gzip
+    >>> try_decompress(gzip.compress(b"hi"))
+    (b'hi', 'Gzip')
+    >>> print(try_decompress(b"hello"))
+    None
+    """
