@@ -19,8 +19,10 @@ def char_code_to_str(code: str) -> str:
     'e'
     >>> char_code_to_str("0x2E")
     '.'
+    >>> char_code_to_str("0X2E")
+    '.'
     """
-    if code.startswith("0x"):
+    if code.lower().startswith("0x"):
         return chr(int(code, 16))
     return chr(int(code))
 
