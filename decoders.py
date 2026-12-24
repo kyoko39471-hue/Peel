@@ -2,7 +2,7 @@
 Decode PowerShell obfuscation tricks, one layer at a time.
 """
 
-import re
+import re, base64, binascii, zlib
 
 
 def char_code_to_str(code: str) -> str:
@@ -168,3 +168,17 @@ def is_readable(text: str) -> bool:
     return printable / len(text) >= 0.9
 
 
+def b64_to_bytes(s: str) -> bytes | None:
+    """
+    Reverse Base64 text into original bytes.
+
+    :param s: a string
+    :precondition: s must be a Base64 text as a string
+    :postcondition: decode a Base64 string to bytes
+    :return: original bytes or None if it is not a valide Base64
+
+    >>> b64_to_bytes("aGVsbG8=")
+    b'hello'
+    >>> print(b64_to_bytes("Write-Output"))
+    None
+    """
