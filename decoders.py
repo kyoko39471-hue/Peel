@@ -203,3 +203,11 @@ def try_decompress(data: bytes) -> tuple[bytes, str] | None:
     >>> print(try_decompress(b"hello"))
     None
     """
+    try:
+        return zlib.decompress(data, -15), "Deflate"
+    except zlib.error:
+        pass
+    try:
+        return zlib.decompress(data, 47), "Gzip"
+    except zlib.error:
+        return None
