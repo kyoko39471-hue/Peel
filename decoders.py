@@ -211,3 +211,22 @@ def try_decompress(data: bytes) -> tuple[bytes, str] | None:
         return zlib.decompress(data, 47), "Gzip"
     except zlib.error:
         return None
+
+
+def bytes_to_text(data):
+    pass
+
+def decode_encoded_command(text):
+    pass
+
+def decode_base64_string(text):
+    pass
+
+DECODERS = [
+    decode_encoded_command,
+    decode_base64_string,
+    remove_backticks,
+    decode_char_codes,
+    join_split_strings,
+    unwrap_iex,
+]
