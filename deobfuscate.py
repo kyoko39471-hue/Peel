@@ -8,15 +8,27 @@ from iocs import find_urls, find_ips, defang
 
 def read_sample(path: str) -> str:
     """
-    Open file through path and return its content.
+    Read a file and return its contents without leading or trailing whitespace.
 
     :param path: a string representing the path to a file
     :postcondition: open the file, strip spaces and newlines from both ends
     :return: the content of the file as a string
     """
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as file:
+        content = file.read().strip()
+        return content
 
 
+def peel(text, max_passes=20):
+    pass
+
+
+def print_report(result, layers, urls, ips):
+    pass
+
+
+def main():
+    pass
 
 
 if __name__ == "__main__":
