@@ -3,6 +3,8 @@ Read a script, peel off its layers one at a time in a loop, print the
 result and the defanged URLs and IPs.
 """
 import sys
+from itertools import count
+
 from decoders import DECODERS
 from iocs import find_urls, find_ips, defang
 
@@ -32,7 +34,22 @@ def peel(text: str, max_passes=20) -> tuple[str, list[str]]:
     >>> peel('I`E`X ("hi")', max_passes=1)
     ('IEX ("hi")', ['Backticks'])
     """
-
+    layers = []
+    seen = {text}
+    analyzed_text = text
+    for _ in range(max_passes):
+        new_text = analyzed_text
+        new_layers = []
+        for decoder in DECODERS:
+            new_text, new_layers = decoder(analyzed_text)
+            if new_layers:
+                break
+        if not new_layers or new_text in seen:
+            break
+        analyzed_text = new_text
+        seen.add(analyzed_text)
+        layers.extend(new_layers)
+    return analyzed_text, layers
 
 
 def print_report(result, layers, urls, ips):

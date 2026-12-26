@@ -223,8 +223,8 @@ def decode_base64_string(text):
     pass
 
 DECODERS = [
-    decode_encoded_command,
-    decode_base64_string,
+    # decode_encoded_command,
+    # decode_base64_string,
     remove_backticks,
     decode_char_codes,
     join_split_strings,
