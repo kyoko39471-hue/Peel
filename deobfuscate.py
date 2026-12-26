@@ -19,8 +19,18 @@ def read_sample(path: str) -> str:
         return content
 
 
-def peel(text, max_passes=20):
-    pass
+def peel(text, max_passes=20) -> tuple[str, list[str]]:
+    """
+    Peel one layer per loop until nothing changes.
+
+    :param text: a string
+    :param max_passes: an int representing the max times of peel
+    :precondition: text must be produced by read_sample
+    :return: a tuple containing the final text as str and layer names as list
+    >>> peel('I`E`X ("hi")')
+    ('hi', ['Backticks', 'IEX wrapper'])
+    """
+
 
 
 def print_report(result, layers, urls, ips):
