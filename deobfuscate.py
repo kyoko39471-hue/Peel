@@ -52,8 +52,17 @@ def peel(text: str, max_passes=20) -> tuple[str, list[str]]:
     return analyzed_text, layers
 
 
-def print_report(result, layers, urls, ips):
-    pass
+def print_report(result: str, layers: list, urls: list, ips: list) -> None:
+    """
+    Print the results of peeling.
+
+    :param result: a string representing the decoded text
+    :param layers: list of strings representing the peeled layers
+    :param urls: list of strings representing the defanged urls
+    :param ips: list of strings representing the defanged IP addresses
+    :return: none, it prints
+    """
+    for i, name in enumerate(layers, start=1):
 
 
 def main():
