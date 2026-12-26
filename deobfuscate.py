@@ -19,16 +19,18 @@ def read_sample(path: str) -> str:
         return content
 
 
-def peel(text, max_passes=20) -> tuple[str, list[str]]:
+def peel(text: str, max_passes=20) -> tuple[str, list[str]]:
     """
     Peel one layer per loop until nothing changes.
 
     :param text: a string
     :param max_passes: an int representing the max times of peel
-    :precondition: text must be produced by read_sample
+    :precondition: text is a PowerShell script or command, as a string
     :return: a tuple containing the final text as str and layer names as list
     >>> peel('I`E`X ("hi")')
     ('hi', ['Backticks', 'IEX wrapper'])
+    >>> peel('I`E`X ("hi")', max_passes=1)
+    ('IEX ("hi")', ['Backticks'])
     """
 
 
