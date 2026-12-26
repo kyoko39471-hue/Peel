@@ -60,9 +60,19 @@ def print_report(result: str, layers: list, urls: list, ips: list) -> None:
     :param layers: list of strings representing the peeled layers
     :param urls: list of strings representing the defanged urls
     :param ips: list of strings representing the defanged IP addresses
-    :return: none, it prints
+    :return: None, it prints
     """
+    # start=1 so the report numbers layers the way people count ...
+    # first Layer 1, not Layer 0, just for human eye.
     for i, name in enumerate(layers, start=1):
+        print(f'Layer {i}: {name}')
+    print(f"Result:  {result}")
+    # .join() method combines elements of an iterable (like a list or tuple)
+    # into a single string
+    if urls:
+        print(f"URLs:    {', '.join(urls)}")
+    if ips:
+        print(f"IPs:     {', '.join(ips)}")
 
 
 def main():
