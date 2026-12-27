@@ -3,7 +3,6 @@ Read a script, peel off its layers one at a time in a loop, print the
 result and the defanged URLs and IPs.
 """
 import sys
-from itertools import count
 
 from decoders import DECODERS
 from iocs import find_urls, find_ips, defang
@@ -76,7 +75,19 @@ def print_report(result: str, layers: list, urls: list, ips: list) -> None:
 
 
 def main():
-    pass
+    """
+    Run the program.
+    """
+    # Check if the user ran the program correctly.
+    # A good example: `python3 deobfuscate.py samples/sample2.ps1`
+    if len(sys.argv) != 2:
+        print("Usage: python3 deobfuscate.py <file>")
+        return
+    text = read_sample(sys.argv[1])
+    analyzed_text, layers = peel(text)
+    url_list = [defang(url) for url in find_urls(analyzed_text)]
+    ip_list = [defang(ip) for ip in find_ips(analyzed_text)]
+    print_report(analyzed_text, layers, url_list, ip_list)
 
 
 if __name__ == "__main__":
