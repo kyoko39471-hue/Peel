@@ -64,12 +64,29 @@ def b64_to_bytes(s: str) -> bytes | None:
         return None
 
 
-def bytes_to_text(data):
+def bytes_to_text(data: bytes) -> tuple[str, list[str]] | None:
     """
     Turn the bytes from a Base64 decode into readable text.
 
-    :param data:
-    :return:
+    Try UTF-16LE first, then UTF-8, then decompress the bytes and try again.
+
+    :param data: bytes
+    :precondition: data must be bytes
+    :postcondition: decode data as UTF-16LE if every second byte is zero
+    :postcondition: otherwise decode data as UTF-8
+    :postcondition: otherwise decompress data with try_decompress, then decode
+                    the result as UTF-8
+    :postcondition: accept a result only if is_readable returns True
+    :return: a tuple of the text and the extra layers ([], ['Deflate'] or
+             ['Gzip']), or None if no readable text was found
+
+    >>> bytes_to_text("hi".encode("utf-16-le"))
+    ('hi', [])
+    >>> import gzip
+    >>> bytes_to_text(gzip.compress(b"hi"))
+    ('hi', ['Gzip'])
+    >>> print(bytes_to_text(bytes([255, 254, 0])))
+    None
     """
 
 
