@@ -7,13 +7,27 @@ import re, base64, binascii, zlib
 
 def decode_encoded_command(text: str) -> tuple[str, list[str]]:
     """
-    Find `-e`,`-enc` or `-EncodedCommand` followed by Base64 and decode it.
+    Find `-e`, `-ec`, `-enc` or `-EncodedCommand` followed by Base64 and decode it.
 
-    :param text:
-    :return:
+    The decoded command replaces the whole text, because `powershell -enc`
+    is only the machinery that runs it.
+
+    :param text: a string
+    :precondition: text must be a string
+    :postcondition: find a flag starting with -e (any case) followed by at
+                    least 16 Base64 characters
+    :postcondition: decode the Base64 into bytes, then the bytes into text
+    :return: a tuple of the decoded text and ['EncodedCommand'] plus any extra
+             layers, or (text, []) if no readable command was found
+
     >>> decode_encoded_command("powershell -enc SQBFAFgAIAAnAGgAaQAnAA==")
     ("IEX 'hi'", ['EncodedCommand'])
+    >>> decode_encoded_command("Write-Output hi")
+    ('Write-Output hi', [])
+    >>> decode_encoded_command("powershell -ExecutionPolicy Bypass")
+    ('powershell -ExecutionPolicy Bypass', [])
     """
+
 
 
 def b64_to_bytes(s: str) -> bytes | None:
@@ -98,8 +112,15 @@ def try_decompress(data: bytes) -> tuple[bytes, str] | None:
         return None
 
 
-def decode_base64_string(text):
-    pass
+def decode_base64_string(text: str) -> tuple[str, list[str]]:
+    """
+    Find `FromBase64String('...')` and decode it.
+
+    :param text: a string
+    :return:
+    >>> decode_base64_string("[Convert]::FromBase64String('aGVsbG8gd29ybGQ=')")
+    ('hello world', ['Base64'])
+    """
 
 
 def remove_backticks(text: str) -> tuple:
