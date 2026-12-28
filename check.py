@@ -24,3 +24,15 @@ def check_sample(n: int) -> bool:
     print(f"  expected: {expected}")
     print(f"  actual:   {result}")
     return False
+
+
+def main():
+    """
+    Run the program.
+    """
+    results = [check_sample(n) for n in range(1, 5)]
+    print(f"{sum(results)}/{len(results)} passed")
+
+
+if __name__ == "__main__":
+    main()
