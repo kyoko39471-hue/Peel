@@ -13,3 +13,14 @@ def check_sample(n: int) -> bool:
     :precondition: n is an integer from 1 to 4
     :return: True if the result matches expected, False otherwise
     """
+    result, _ = peel(read_sample(f"samples/sample{n}.ps1"))
+    expected = read_sample(f"samples/sample{n}.expected.txt")
+
+    if result == expected:
+        print(f"Sample {n}: PASS")
+        return True
+
+    print(f"Sample {n}: FAIL")
+    print(f"  expected: {expected}")
+    print(f"  actual:   {result}")
+    return False
