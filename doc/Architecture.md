@@ -1,0 +1,13 @@
+## decoders.py
+- **Decoder 1: `decode_encoded_command`**
+  - `b64_to_bytes` — 1st call: Base64 → bytes
+  - `bytes_to_text` — 2nd call: bytes → text
+    - `is_readable` — called inside `bytes_to_text`
+    - `try_decompress` — called inside `bytes_to_text` (only for compressed data)
+- **Decoder 2: `decode_base64_string`**
+  - Reuses the helpers above
+- **Decoder 3: `remove_backticks`**
+- **Decoder 4: `decode_char_codes`**
+  - `char_code_to_str` — called inside `decode_char_codes`
+- **Decoder 5: `join_split_strings`**
+- **Decoder 6: `unwrap_iex`**
