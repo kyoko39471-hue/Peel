@@ -5,26 +5,101 @@ Decode PowerShell obfuscation tricks, one layer at a time.
 import re, base64, binascii, zlib
 
 
-def char_code_to_str(code: str) -> str:
+def decode_encoded_command(text: str) -> tuple[str, list[str]]:
     """
-    Turn one PowerShell char code into its character.
+    Find `-e`,`-enc` or `-EncodedCommand` followed by Base64 and decode it.
 
-    :param code: a string
-    :precondition: code must be a string representing a Unicode code point
-    :postcondition: determine code is written in hex or decimal
-    :postcondition: convert code to its character
-    :return: a string with only one character
-
-    >>> char_code_to_str("101")
-    'e'
-    >>> char_code_to_str("0x2E")
-    '.'
-    >>> char_code_to_str("0X2E")
-    '.'
+    :param text:
+    :return:
+    >>> decode_encoded_command("powershell -enc SQBFAFgAIAAnAGgAaQAnAA==")
+    ("IEX 'hi'", ['EncodedCommand'])
     """
-    if code.lower().startswith("0x"):
-        return chr(int(code, 16))
-    return chr(int(code))
+
+
+def b64_to_bytes(s: str) -> bytes | None:
+    """
+    Reverse Base64 text into original bytes.
+
+    :param s: a string
+    :precondition: s must be a Base64 text as a string
+    :postcondition: decode a Base64 string to bytes
+    :return: original bytes or None if it is not a valide Base64
+
+    >>> b64_to_bytes("aGVsbG8=")
+    b'hello'
+    >>> print(b64_to_bytes("Write-Output"))
+    None
+    """
+    try:
+        return base64.b64decode(s, validate=True)
+    except binascii.Error:
+        return None
+
+
+def bytes_to_text(data):
+    """
+    Turn the bytes from a Base64 decode into readable text.
+
+    :param data:
+    :return:
+    """
+
+
+def is_readable(text: str) -> bool:
+    """
+    Determine if `text` isn't empty and at least 90% of its characters are printable.
+
+    Make sure 90% or more characters are NOT control characters.
+
+    90% is a tolerance: forgiving enough for real text,
+    strict enough to reject wrongly decoded data.
+
+    :param text: a string
+    :return: a boolean
+
+    >>> is_readable("hello")
+    True
+    >>> is_readable(chr(0) * 3 + "a")
+    False
+    >>> is_readable("")
+    False
+    """
+    if not text:
+        return False
+    printable = 0
+    for c in text:
+        if c.isprintable() or c in "\r\n\t":
+            printable += 1
+    return printable / len(text) >= 0.9
+
+
+def try_decompress(data: bytes) -> tuple[bytes, str] | None:
+    """
+    Decompress raw Deflate or Gzip data, or return None if neither works.
+
+    :param data: raw bytes
+    :precondition: data must be bytes
+    :postcondition: decompress raw Deflate or Gzip data
+    :return: either a tuple of (bytes, str), or None
+
+    >>> import gzip
+    >>> try_decompress(gzip.compress(b"hi"))
+    (b'hi', 'Gzip')
+    >>> print(try_decompress(b"hello"))
+    None
+    """
+    try:
+        return zlib.decompress(data, -15), "Deflate"
+    except zlib.error:
+        pass
+    try:
+        return zlib.decompress(data, 47), "Gzip"
+    except zlib.error:
+        return None
+
+
+def decode_base64_string(text):
+    pass
 
 
 def remove_backticks(text: str) -> tuple:
@@ -77,6 +152,28 @@ def decode_char_codes(text: str) -> tuple[str, list[str]]:
     if new_text == text:
         return text, []
     return new_text, ['Char codes']
+
+
+def char_code_to_str(code: str) -> str:
+    """
+    Turn one PowerShell char code into its character.
+
+    :param code: a string
+    :precondition: code must be a string representing a Unicode code point
+    :postcondition: determine code is written in hex or decimal
+    :postcondition: convert code to its character
+    :return: a string with only one character
+
+    >>> char_code_to_str("101")
+    'e'
+    >>> char_code_to_str("0x2E")
+    '.'
+    >>> char_code_to_str("0X2E")
+    '.'
+    """
+    if code.lower().startswith("0x"):
+        return chr(int(code, 16))
+    return chr(int(code))
 
 
 def join_split_strings(text: str) -> tuple[str, list[str]]:
@@ -140,91 +237,9 @@ def unwrap_iex(text: str) -> tuple[str, list[str]]:
     return iex_match.group(2), ["IEX wrapper"]
 
 
-def is_readable(text: str) -> bool:
-    """
-    Determine if `text` isn't empty and at least 90% of its characters are printable.
-
-    Make sure 90% or more characters are NOT control characters.
-
-    90% is a tolerance: forgiving enough for real text,
-    strict enough to reject wrongly decoded data.
-
-    :param text: a string
-    :return: a boolean
-
-    >>> is_readable("hello")
-    True
-    >>> is_readable(chr(0) * 3 + "a")
-    False
-    >>> is_readable("")
-    False
-    """
-    if not text:
-        return False
-    printable = 0
-    for c in text:
-        if c.isprintable() or c in "\r\n\t":
-            printable += 1
-    return printable / len(text) >= 0.9
-
-
-def b64_to_bytes(s: str) -> bytes | None:
-    """
-    Reverse Base64 text into original bytes.
-
-    :param s: a string
-    :precondition: s must be a Base64 text as a string
-    :postcondition: decode a Base64 string to bytes
-    :return: original bytes or None if it is not a valide Base64
-
-    >>> b64_to_bytes("aGVsbG8=")
-    b'hello'
-    >>> print(b64_to_bytes("Write-Output"))
-    None
-    """
-    try:
-        return base64.b64decode(s, validate=True)
-    except binascii.Error:
-        return None
-
-
-def try_decompress(data: bytes) -> tuple[bytes, str] | None:
-    """
-    Decompress raw Deflate or Gzip data, or return None if neither works.
-
-    :param data: raw bytes
-    :precondition: data must be bytes
-    :postcondition: decompress raw Deflate or Gzip data
-    :return: either a tuple of (bytes, str), or None
-
-    >>> import gzip
-    >>> try_decompress(gzip.compress(b"hi"))
-    (b'hi', 'Gzip')
-    >>> print(try_decompress(b"hello"))
-    None
-    """
-    try:
-        return zlib.decompress(data, -15), "Deflate"
-    except zlib.error:
-        pass
-    try:
-        return zlib.decompress(data, 47), "Gzip"
-    except zlib.error:
-        return None
-
-
-def bytes_to_text(data):
-    pass
-
-def decode_encoded_command(text):
-    pass
-
-def decode_base64_string(text):
-    pass
-
 DECODERS = [
-    # decode_encoded_command,
-    # decode_base64_string,
+    decode_encoded_command,
+    decode_base64_string,
     remove_backticks,
     decode_char_codes,
     join_split_strings,
