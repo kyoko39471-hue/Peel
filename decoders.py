@@ -194,6 +194,22 @@ def decode_base64_string(text: str) -> tuple[str, list[str]]:
     >>> decode_base64_string("Write-Output hi")
     ('Write-Output hi', [])
     """
+    match = re.search(
+        r"FromBase64String\(\s*['\"]([A-Za-z0-9+/=]+)['\"]\s*\)",
+        text, re.IGNORECASE)
+    if match is None:
+        return text, []
+
+    data = b64_to_bytes(match.group(1))
+    if data is None:
+        return text, []
+
+    decoded = bytes_to_text(data)
+    if decoded is None:
+        return text, []
+
+    new_text, extra_layers = decoded
+    return new_text, ["Base64"] + extra_layers
 
 
 def remove_backticks(text: str) -> tuple:
