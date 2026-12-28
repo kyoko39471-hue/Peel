@@ -88,6 +88,35 @@ def bytes_to_text(data: bytes) -> tuple[str, list[str]] | None:
     >>> print(bytes_to_text(bytes([255, 254, 0])))
     None
     """
+    # 1. UTF-16LE: every second byte is zero, as in -EncodedCommand
+    if set(data[1::2]) == {0}:
+        try:
+            text = data.decode("utf-16-le")
+            if is_readable(text):
+                return text, []
+        except UnicodeDecodeError:
+            pass
+
+    # 2. UTF-8: plain text
+    try:
+        text = data.decode("utf-8")
+        if is_readable(text):
+            return text, []
+    except UnicodeDecodeError:
+        pass
+
+    # 3. Compressed: decompress first, then decode as UTF-8
+    result = try_decompress(data)
+    if result is not None:
+        unpacked, layer_name = result
+        try:
+            text = unpacked.decode("utf-8")
+            if is_readable(text):
+                return text, [layer_name]
+        except UnicodeDecodeError:
+            pass
+
+    return None
 
 
 def is_readable(text: str) -> bool:
