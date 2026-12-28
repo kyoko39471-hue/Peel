@@ -16,8 +16,8 @@ def read_sample(path: str) -> str:
     :return: the content of the file as a string
     """
     with open(path, encoding="utf-8") as file:
-        content = file.read().strip()
-        return content
+        text = file.read().strip()
+        return text
 
 
 def peel(text: str, max_passes=20) -> tuple[str, list[str]]:
