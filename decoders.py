@@ -27,7 +27,21 @@ def decode_encoded_command(text: str) -> tuple[str, list[str]]:
     >>> decode_encoded_command("powershell -ExecutionPolicy Bypass")
     ('powershell -ExecutionPolicy Bypass', [])
     """
+    match = re.search(r"-e\w*\s+([A-Za-z0-9+/=]{16,})", text, re.IGNORECASE)
+    if match is None:
+        return text, []
 
+    data = b64_to_bytes(match.group(1))
+    if data is None:
+        return text, []
+
+    decoded = bytes_to_text(data)
+
+    if decoded is None:
+        return text, []
+
+    new_text, extra_layers = decoded
+    return new_text, ["EncodedCommand"] + extra_layers
 
 
 def b64_to_bytes(s: str) -> bytes | None:
