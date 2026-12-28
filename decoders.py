@@ -176,10 +176,23 @@ def decode_base64_string(text: str) -> tuple[str, list[str]]:
     """
     Find `FromBase64String('...')` and decode it.
 
+    The decoded text replaces the whole text, because the code around
+    FromBase64String is only the machinery that decodes and runs it.
+
     :param text: a string
-    :return:
+    :precondition: text must be a string
+    :postcondition: find FromBase64String (any case) with Base64 inside
+                    single or double quotes
+    :postcondition: decode the Base64 into bytes, then the bytes into text
+    :return: a tuple of the decoded text and ['Base64'] plus any extra layers,
+             or (text, []) if no readable text was found
+
     >>> decode_base64_string("[Convert]::FromBase64String('aGVsbG8gd29ybGQ=')")
     ('hello world', ['Base64'])
+    >>> decode_base64_string("FromBase64String('Cy/KLEnV9S8tKSgtUcjIBAA=')")
+    ('Write-Output hi', ['Base64', 'Deflate'])
+    >>> decode_base64_string("Write-Output hi")
+    ('Write-Output hi', [])
     """
 
 
